@@ -2,33 +2,98 @@
 
 A workday log for people whose day overlaps.
 
-Real workdays don't run one task at a time: you code while a meeting runs,
-a colleague asks for help, a quick ticket jumps the queue. Braid records
-those overlapping sessions as they happen and shows where the day actually went.
+Real workdays don't run one task at a time: you code while a meeting runs, a colleague asks for
+help, a quick ticket jumps the queue. Braid records those overlapping sessions as they happen and
+shows where the day actually went.
 
-## Features
+## What it does
 
-- **Overlapping sessions:** start work, meeting or help sessions on a project
-  or a person, even while another session is running.
-- **Two views of the same day:** logged time (every session in full) and
-  attributed time (overlaps resolved, so project totals add up to the real day).
-- **Context switches and help load:** how often you changed focus, and how much
-  time went to helping each colleague.
-- **English and Arabic,** with right-to-left layout, from day one.
+- **Overlapping sessions.** Start work, a meeting or a help session on a project or a person, even
+  while another one is running. Each has its own Stop button.
+- **Two views of the same day.** _Logged_ counts every session in full. _Real_ gives each minute to
+  one session only, so the parts add up to the real day.
+- **Context switches and help.** How often you changed focus, and how much time went to helping
+  each colleague.
+- **Forgotten sessions.** A session left running since an earlier day asks when it really ended. It
+  is never closed silently.
+- **English and Arabic,** with a right-to-left layout.
+- **No sign-up.** The first visit makes a private workspace for that browser.
 
-## Tech stack
+## How overlaps are resolved
 
-NestJS · PostgreSQL (Drizzle ORM) · Next.js · Docker · GitHub Actions
+The interrupter wins: while several sessions run, the one that started last owns the time. When it
+ends, time goes back to the session it interrupted.
+
+| Session         | Logged      | Real                   |
+| --------------- | ----------- | ---------------------- |
+| A 10:00 – 11:00 | 60 min      | 30 min                 |
+| B 10:20 – 10:50 | 30 min      | 20 min                 |
+| C 10:30 – 10:40 | 10 min      | 10 min                 |
+| **Day**         | **100 min** | **60 min**, 4 switches |
+
+The rule is one pure function,
+[`packages/shared/src/attribution.ts`](packages/shared/src/attribution.ts). Its tests include 300
+generated days that are compared, minute by minute, with the slow and obvious way to count.
+
+## How it is built
+
+```
+packages/shared   the overlap rule, day and time zone handling, session kinds
+apps/api          NestJS API, PostgreSQL through Drizzle ORM
+apps/web          Next.js page, built to plain files that the API serves
+```
+
+Some choices and their reasons:
+
+- **Rules live in the database too.** Check constraints, a unique index and `RESTRICT` foreign keys
+  hold even when two requests arrive at the same moment.
+- **Lengths are computed, never stored,** so a corrected time can't leave an old total behind.
+- **A day is midnight to midnight in the user's own time zone,** which makes it 23 or 25 hours long
+  when the clocks change.
+- **The workspace key is a random secret in an HttpOnly cookie.** Only its hash is stored.
+- **One container serves the pages and the API:** one address, one thing to deploy.
+
+## Run it
+
+You need Docker.
+
+```bash
+cp .env.example .env
+docker compose --profile app up --build
+```
+
+Then open http://localhost:3000.
+
+### Develop
+
+You also need Node 24 and pnpm.
+
+```bash
+cp .env.example .env
+docker compose up -d --wait
+pnpm install
+pnpm dev
+```
+
+The page is on http://localhost:3001 and the API on http://localhost:3000. The API brings the
+database up to date each time it starts.
+
+The API tests need their own database, once: `docker compose exec db createdb -U braid braid_test`.
+Then run `pnpm test`.
 
 ## Roadmap
 
-- [ ] Data model and migrations
-- [ ] Sessions API (start, stop, daily view)
-- [ ] Overlap and attribution engine, test-first
-- [ ] Web app (English / Arabic)
-- [ ] CI pipeline, health checks and metrics
+- [x] Data model and migrations
+- [x] Sessions API (start, stop, daily view)
+- [x] Overlap and attribution engine, test-first
+- [x] Web app (English / Arabic)
+- [x] CI pipeline and health check
+- [ ] Public live version
+- [ ] Sign-in, so a log can be opened on more than one device
+- [ ] Metrics
 - [ ] Cloud deployment (AWS, Terraform)
 
 ## Status
 
-Early development.
+Version 1 works end to end. Code written with AI coding agents; product and data model designed by
+[Tariq Sharia](https://github.com/TariqSharia).

@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: braid
+          POSTGRES_PASSWORD: change-me
+          POSTGRES_DB: braid_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U braid" --health-interval 5s --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm build
+      - run: pnpm -r typecheck
+      - run: pnpm test
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the whole app with Docker Compose
+        run: |
+          cp .env.example .env
+          docker compose --profile app up --build --detach --wait --wait-timeout 120
+      - name: The page and the API both answer
+        run: |
+          curl --fail --silent http://localhost:3000/ar/ | grep -q 'dir="rtl"'
+          curl --fail --silent http://localhost:3000/api/health | grep -q '"ok"'
+      - if: failure()
+        run: docker compose --profile app logs
