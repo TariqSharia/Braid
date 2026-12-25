@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+dist
+out
+.next
+coverage
+apps/api/drizzle
+next-env.d.ts
