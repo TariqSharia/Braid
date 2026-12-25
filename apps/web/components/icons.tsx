@@ -1,11 +1,11 @@
-/** Three strands crossing: the mark and the name. */
+/** Two threads crossing, one over the other: the mark and the name. */
 export function Wordmark() {
   return (
     <span className="wordmark">
-      <svg viewBox="0 0 36 20" width="36" height="20" aria-hidden="true" fill="none">
-        <path className="strand-help" d="M1 17C9 17 10 3 18 3s9 14 17 14" />
-        <path className="strand-meeting" d="M1 10h34" />
-        <path className="strand-work" d="M1 3c8 0 9 14 17 14S27 3 35 3" />
+      <svg viewBox="0 0 34 24" width="34" height="24" aria-hidden="true" fill="none">
+        <path className="kind-help" d="M3 19C13 19 13 5 23 5h8" />
+        <path className="gap" d="M3 5C13 5 13 19 23 19h8" />
+        <path className="kind-work" d="M3 5C13 5 13 19 23 19h8" />
       </svg>
       Braid
     </span>
@@ -16,7 +16,7 @@ export function Wordmark() {
 export function ChevronIcon({ side }: { side: 'start' | 'end' }) {
   return (
     <svg
-      className={`chevron chevron-${side}`}
+      className={`chevron-${side}`}
       viewBox="0 0 20 20"
       width="20"
       height="20"

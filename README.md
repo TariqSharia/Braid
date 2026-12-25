@@ -2,12 +2,20 @@
 
 A workday log for people whose day overlaps.
 
+**Live: [braid-fw7b.onrender.com](https://braid-fw7b.onrender.com)** (free hosting: the first visit after a quiet
+time takes about a minute to wake up)
+
+![One day in Braid: threads for work, meetings and help cross over each other](docs/day.png)
+
 Real workdays don't run one task at a time: you code while a meeting runs, a colleague asks for
 help, a quick ticket jumps the queue. Braid records those overlapping sessions as they happen and
 shows where the day actually went.
 
 ## What it does
 
+- **The day as a braid.** The thread that has your attention runs thick on top. What it interrupted
+  waits thin underneath, then crosses back. Move along the day, by mouse, touch or arrow keys, to see
+  who had each minute.
 - **Overlapping sessions.** Start work, a meeting or a help session on a project or a person, even
   while another one is running. Each has its own Stop button.
 - **Two views of the same day.** _Logged_ counts every session in full. _Real_ gives each minute to
@@ -16,7 +24,8 @@ shows where the day actually went.
   each colleague.
 - **Forgotten sessions.** A session left running since an earlier day asks when it really ended. It
   is never closed silently.
-- **English and Arabic,** with a right-to-left layout.
+- **English and Arabic,** with a right-to-left layout, right plurals and Arabic digits.
+- **Phone, keyboard and dark mode.** On a phone the braid hangs down the page.
 - **No sign-up.** The first visit makes a private workspace for that browser.
 
 ## How overlaps are resolved
@@ -51,6 +60,9 @@ Some choices and their reasons:
 - **A day is midnight to midnight in the user's own time zone,** which makes it 23 or 25 hours long
   when the clocks change.
 - **The workspace key is a random secret in an HttpOnly cookie.** Only its hash is stored.
+- **The braid is drawn from the same rule that counts the time.** The geometry is a pure module,
+  [`apps/web/lib/weave.ts`](apps/web/lib/weave.ts), and a test checks that the thread on top is always
+  the session that gets the minute.
 - **One container serves the pages and the API:** one address, one thing to deploy.
 
 ## Run it
@@ -88,12 +100,11 @@ Then run `pnpm test`.
 - [x] Overlap and attribution engine, test-first
 - [x] Web app (English / Arabic)
 - [x] CI pipeline and health check
-- [ ] Public live version
+- [x] Public live version
 - [ ] Sign-in, so a log can be opened on more than one device
 - [ ] Metrics
 - [ ] Cloud deployment (AWS, Terraform)
 
-## Status
+## Author
 
-Version 1 works end to end. Code written with AI coding agents; product and data model designed by
-[Tariq Sharia](https://github.com/TariqSharia).
+Designed and built by [Tariq Sharia](https://github.com/TariqSharia) with AI-assisted development.

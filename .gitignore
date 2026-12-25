@@ -18,6 +18,9 @@ coverage/
 *.log
 
 # Editor and OS
+AGENTS.md
+CLAUDE.md
+
 .vscode/*
 !.vscode/extensions.json
 .idea/

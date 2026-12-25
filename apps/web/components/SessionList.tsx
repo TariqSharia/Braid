@@ -4,28 +4,39 @@ import { localDateOf, momentAt } from '@braid/shared';
 import { useState, type FormEvent } from 'react';
 import { api, type DaySession } from '@/lib/api';
 import { clock, duration, fieldTime } from '@/lib/format';
+import { sessionName } from '@/lib/names';
 import { usePage } from './context';
-import { sessionName } from './SessionName';
 
-export function SessionList({ sessions }: { sessions: DaySession[] }) {
+interface ListProps {
+  sessions: DaySession[];
+  /** Tells the braid which thread the pointer or the keyboard is on. */
+  onHighlight: (id: string | null) => void;
+}
+
+export function SessionList({ sessions, onHighlight }: ListProps) {
   const { t } = usePage();
   return (
     <section aria-labelledby="list-title">
       <h2 id="list-title">{t.list.title}</h2>
       <ul className="sessions">
         {sessions.map((session) => (
-          <Item key={session.id} session={session} />
+          <Item key={session.id} session={session} onHighlight={onHighlight} />
         ))}
       </ul>
     </section>
   );
 }
 
-function Item({ session }: { session: DaySession }) {
+interface ItemProps {
+  session: DaySession;
+  onHighlight: (id: string | null) => void;
+}
+
+function Item({ session, onHighlight }: ItemProps) {
   const { locale, t, me, change } = usePage();
   const [mode, setMode] = useState<'view' | 'edit' | 'remove'>('view');
   const [isBusy, setIsBusy] = useState(false);
-  const name = sessionName(session);
+  const name = sessionName(session, t);
   const real = duration(session.attributedMs, locale);
   const logged = duration(session.loggedMs, locale);
 
@@ -35,7 +46,15 @@ function Item({ session }: { session: DaySession }) {
   };
 
   return (
-    <li className={`session kind-${session.kind}`}>
+    // Only lights up the matching thread above; every action in the row is a real button.
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+    <li
+      className={`session kind-${session.kind}`}
+      onPointerEnter={() => onHighlight(session.id)}
+      onPointerLeave={() => onHighlight(null)}
+      onFocus={() => onHighlight(session.id)}
+      onBlur={() => onHighlight(null)}
+    >
       <div className="session-line">
         <p className="session-time">
           <bdi>
@@ -47,21 +66,15 @@ function Item({ session }: { session: DaySession }) {
           <p>
             <bdi>{name}</bdi>
           </p>
-          <p className="hint">
-            {t.kind[session.kind]}
-            {session.task && (
-              <>
-                {' · '}
-                <bdi>{session.task}</bdi>
-              </>
-            )}
+          <p className="hint" dir="auto">
+            {session.task ? `${t.kind[session.kind]}: ${session.task}` : t.kind[session.kind]}
           </p>
         </div>
         <p className="session-length">
           {real}
           {real !== logged && (
             <span className="hint">
-              {t.totals.colLogged} {logged}
+              {t.list.logged} {logged}
             </span>
           )}
         </p>

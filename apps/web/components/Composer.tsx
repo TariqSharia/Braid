@@ -5,14 +5,21 @@ import { useId, useState, type FormEvent } from 'react';
 import { api, type Names, type NewSession } from '@/lib/api';
 import { usePage } from './context';
 
-export function StartForm({ names, date }: { names: Names; date: LocalDate }) {
+interface Props {
+  names: Names;
+  date: LocalDate;
+  isToday: boolean;
+}
+
+/** Starts a session now, or adds one that already finished. */
+export function Composer({ names, date, isToday }: Props) {
   const { t, me, change } = usePage();
   const id = useId();
   const [kind, setKind] = useState<Kind>('work');
   const [project, setProject] = useState('');
   const [person, setPerson] = useState('');
   const [task, setTask] = useState('');
-  const [isPast, setIsPast] = useState(false);
+  const [isPast, setIsPast] = useState(!isToday);
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
@@ -79,59 +86,63 @@ export function StartForm({ names, date }: { names: Names; date: LocalDate }) {
   );
 
   return (
-    <form className="panel start" onSubmit={(event) => void submit(event)} noValidate>
-      <fieldset className="kinds">
-        <legend>{t.start.title}</legend>
-        {KINDS.map((option) => (
-          <label key={option} className={`kind-choice kind-${option}`}>
-            <input
-              type="radio"
-              name={`${id}-kind`}
-              checked={kind === option}
-              onChange={() => {
-                setKind(option);
-                setProblem(null);
-              }}
-            />
-            <span>{t.kind[option]}</span>
-          </label>
-        ))}
-      </fieldset>
+    <form className="composer" onSubmit={(event) => void submit(event)} noValidate>
+      <h2>{isToday ? t.start.title : t.start.titlePast}</h2>
+      <div className="composer-row">
+        <fieldset className="kinds">
+          <legend className="visually-hidden">{t.start.kind}</legend>
+          {KINDS.map((option) => (
+            <label key={option} className={`kind-choice kind-${option}`}>
+              <input
+                type="radio"
+                name={`${id}-kind`}
+                checked={kind === option}
+                onChange={() => {
+                  setKind(option);
+                  setProblem(null);
+                }}
+              />
+              <span>{t.kind[option]}</span>
+            </label>
+          ))}
+        </fieldset>
 
-      {kind === 'help' ? [personField, projectField] : [projectField, personField]}
-      <label className="field">
-        <span>
-          {t.start.note}
-          <small> ({t.start.optional})</small>
-        </span>
-        <input value={task} maxLength={200} onChange={(event) => setTask(event.target.value)} />
-      </label>
+        {kind === 'help' ? [personField, projectField] : [projectField, personField]}
+        <label className="field">
+          <span>
+            {t.start.note}
+            <small> ({t.start.optional})</small>
+          </span>
+          <input value={task} maxLength={200} onChange={(event) => setTask(event.target.value)} />
+        </label>
+        <button type="submit" className="button primary" disabled={isBusy}>
+          {isPast ? t.start.add : t.start.begin[kind]}
+        </button>
+      </div>
 
-      <label className="check">
-        <input type="checkbox" checked={isPast} onChange={(e) => setIsPast(e.target.checked)} />
-        <span>{t.start.past}</span>
-      </label>
-      {isPast && (
-        <div className="times">
-          <label className="field">
-            <span>{t.start.from}</span>
-            <input type="time" value={from} onChange={(event) => setFrom(event.target.value)} />
-          </label>
-          <label className="field">
-            <span>{t.start.to}</span>
-            <input type="time" value={to} onChange={(event) => setTo(event.target.value)} />
-          </label>
-        </div>
-      )}
-
-      {problem && (
-        <p className="problem" role="alert">
-          {problem}
-        </p>
-      )}
-      <button type="submit" className={`button primary kind-${kind}`} disabled={isBusy}>
-        {isPast ? t.start.add : t.start.begin[kind]}
-      </button>
+      <div className="composer-past">
+        <label className="check">
+          <input type="checkbox" checked={isPast} onChange={(e) => setIsPast(e.target.checked)} />
+          <span>{t.start.past}</span>
+        </label>
+        {isPast && (
+          <>
+            <label className="field inline">
+              <span>{t.start.from}</span>
+              <input type="time" value={from} onChange={(event) => setFrom(event.target.value)} />
+            </label>
+            <label className="field inline">
+              <span>{t.start.to}</span>
+              <input type="time" value={to} onChange={(event) => setTo(event.target.value)} />
+            </label>
+          </>
+        )}
+        {problem && (
+          <p className="problem" role="alert">
+            {problem}
+          </p>
+        )}
+      </div>
 
       <datalist id={`${id}-projects`}>
         {names.projects.map((name) => (

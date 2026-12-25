@@ -4,6 +4,8 @@ const isDev = process.env.NODE_ENV === 'development';
 
 const config: NextConfig = {
   trailingSlash: true,
+  // Next would otherwise write its own helper files into this folder.
+  agentRules: false,
   // The build is plain files that the API serves, so production is one server on one address.
   // In development Next runs on its own port and passes /api on to the API.
   ...(isDev

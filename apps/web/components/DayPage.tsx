@@ -4,17 +4,19 @@ import { localDateOf, shiftDate, type LocalDate } from '@braid/shared';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, ApiError, type Day, type Me, type Names, type RunningSession } from '@/lib/api';
 import { longDate } from '@/lib/format';
-import { messages, type Locale } from '@/lib/i18n';
+import { fill, messages, type Locale } from '@/lib/i18n';
 import { saveLocale } from '@/lib/saved-locale';
 import { sampleDay } from '@/lib/sample';
+import { Braid } from './Braid';
+import { Composer } from './Composer';
 import { Page, type PageContext } from './context';
-import { DayStrip } from './DayStrip';
+import { Headline } from './Headline';
 import { ChevronIcon, Wordmark } from './icons';
+import { Intro } from './Intro';
 import { Running } from './Running';
 import { SessionList } from './SessionList';
 import { Settings } from './Settings';
-import { StartForm } from './StartForm';
-import { Totals } from './Totals';
+import { Split } from './Split';
 
 const REFRESH_MS = 30_000;
 
@@ -31,6 +33,7 @@ export function DayPage({ locale }: { locale: Locale }) {
   const [picked, setPicked] = useState<LocalDate | null>(null);
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [highlighted, setHighlighted] = useState<string | null>(null);
 
   const load = useCallback(async (user: Me, pickedDate: LocalDate | null): Promise<Data> => {
     const date = pickedDate ?? localDateOf(Date.now(), user.timezone);
@@ -133,7 +136,7 @@ export function DayPage({ locale }: { locale: Locale }) {
   const { day, running, names } = data;
   const today = localDateOf(Date.parse(day.now), me.timezone);
   const isToday = day.date === today;
-  const isEmpty = day.sessions.length === 0;
+  const isNew = names.projects.length === 0 && names.people.length === 0;
   const go = (date: LocalDate) => setPicked(date === today ? null : date);
   const relative = isToday
     ? t.day.today
@@ -156,24 +159,12 @@ export function DayPage({ locale }: { locale: Locale }) {
         {header}
         {banner}
 
-        <div className="columns">
-          <aside className="side">
-            {running.length > 0 && <Running sessions={running} />}
-            <StartForm names={names} date={day.date} />
-          </aside>
-
-          <main className="main">
-            <div className="day-head">
-              <div>
-                <h1>{relative ?? longDate(day.date, locale)}</h1>
-                {relative && <p className="day-date">{longDate(day.date, locale)}</p>}
-              </div>
-              <nav className="day-nav">
-                {!isToday && (
-                  <button type="button" className="button quiet" onClick={() => setPicked(null)}>
-                    {t.day.backToToday}
-                  </button>
-                )}
+        <main>
+          {isNew ? (
+            <Intro today={today} onExplore={addSample} />
+          ) : (
+            <>
+              <nav className="day-nav" aria-label={longDate(day.date, locale)}>
                 <button
                   type="button"
                   className="icon-button"
@@ -191,32 +182,66 @@ export function DayPage({ locale }: { locale: Locale }) {
                 >
                   <ChevronIcon side="end" />
                 </button>
-              </nav>
-            </div>
-
-            {isEmpty ? (
-              <div className="empty">
-                <p>{isToday ? t.empty.today : t.empty.past}</p>
-                {isToday && names.projects.length === 0 && names.people.length === 0 && (
-                  <>
-                    <button type="button" className="button" onClick={() => void addSample()}>
-                      {t.empty.sample}
-                    </button>
-                    <p className="hint">{t.empty.sampleNote}</p>
-                  </>
+                <p aria-live="polite">
+                  {relative
+                    ? fill(t.day.relative, { relative, date: longDate(day.date, locale) })
+                    : longDate(day.date, locale)}
+                </p>
+                {!isToday && (
+                  <button type="button" className="button quiet" onClick={() => setPicked(null)}>
+                    {t.day.backToToday}
+                  </button>
                 )}
-              </div>
-            ) : (
-              <>
-                <Totals day={day} />
-                <DayStrip day={day} />
-                <SessionList sessions={day.sessions} />
-              </>
-            )}
-            <Settings onSaved={setMe} />
-          </main>
-        </div>
+              </nav>
+              <Headline day={day} isToday={isToday} />
+              {day.sessions.length > 0 && (
+                <Braid
+                  sessions={day.sessions}
+                  day={{ from: Date.parse(day.from), to: Date.parse(day.to) }}
+                  now={Date.parse(day.now)}
+                  timeZone={me.timezone}
+                  locale={locale}
+                  t={t}
+                  highlighted={highlighted}
+                />
+              )}
+            </>
+          )}
+
+          <div className="desk">
+            {running.length > 0 && <Running sessions={running} />}
+            <Composer key={String(isToday)} names={names} date={day.date} isToday={isToday} />
+          </div>
+
+          {day.sessions.length > 0 && (
+            <div className="details">
+              <SessionList sessions={day.sessions} onHighlight={setHighlighted} />
+              <Split day={day} />
+            </div>
+          )}
+        </main>
+
+        <footer className="footer">
+          <Settings onSaved={setMe} />
+          <p>
+            <Credit locale={locale} />{' '}
+            <a href="https://github.com/TariqSharia/Braid">{t.credit.source}</a>
+          </p>
+        </footer>
       </div>
     </Page>
+  );
+}
+
+function Credit({ locale }: { locale: Locale }) {
+  const [before, after] = messages[locale].credit.text.split('{name}');
+  return (
+    <>
+      {before}
+      <a href="https://github.com/TariqSharia" lang="en">
+        Tariq Sharia
+      </a>
+      {after}
+    </>
   );
 }

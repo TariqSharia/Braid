@@ -5,8 +5,8 @@ import { useState } from 'react';
 import { api, type RunningSession } from '@/lib/api';
 import { clock, longDate, stopwatch } from '@/lib/format';
 import { fill } from '@/lib/i18n';
+import { sessionName } from '@/lib/names';
 import { usePage } from './context';
-import { sessionName } from './SessionName';
 import { useNow } from './useNow';
 
 export function Running({ sessions }: { sessions: RunningSession[] }) {
@@ -16,7 +16,7 @@ export function Running({ sessions }: { sessions: RunningSession[] }) {
   const ordered = [...sessions].reverse();
 
   return (
-    <section className="panel running" aria-labelledby="running-title">
+    <section className="running" aria-labelledby="running-title">
       <h2 id="running-title">{t.running.title}</h2>
       <ul>
         {ordered.map((session, index) => (
@@ -37,7 +37,7 @@ function RunningItem({ session, now, isOnTop }: ItemProps) {
   const { locale, t, me, change } = usePage();
   const [isReallyRunning, setIsReallyRunning] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
-  const name = sessionName(session);
+  const name = sessionName(session, t);
   const startedAt = Date.parse(session.startedAt);
 
   const stop = async (endedAt?: string) => {
@@ -49,16 +49,24 @@ function RunningItem({ session, now, isOnTop }: ItemProps) {
   return (
     <li className={`running-item kind-${session.kind}`}>
       <div className="running-line">
+        <span className="running-clock">
+          <bdi dir="ltr">{stopwatch(now - startedAt, locale)}</bdi>
+        </span>
         <div className="running-text">
-          <p className="running-name">{name}</p>
+          <p className="running-name" dir="auto">
+            {name}
+          </p>
           <p className="hint">
-            {t.kind[session.kind]} ·{' '}
+            {t.kind[session.kind]}{' '}
             {fill(t.running.since, { time: clock(startedAt, locale, me.timezone) })}
           </p>
         </div>
+        <p className={isOnTop ? 'running-state is-on-top' : 'running-state'}>
+          {isOnTop ? t.running.onTop : t.running.paused}
+        </p>
         <button
           type="button"
-          className="button stop"
+          className="button"
           disabled={isBusy}
           aria-label={`${t.running.stop}: ${name}`}
           onClick={() => void stop()}
@@ -66,10 +74,6 @@ function RunningItem({ session, now, isOnTop }: ItemProps) {
           {t.running.stop}
         </button>
       </div>
-      <p className="running-clock">
-        <span dir="ltr">{stopwatch(now - startedAt, locale)}</span>
-        <span className="hint">{isOnTop ? t.running.onTop : t.running.paused}</span>
-      </p>
       {session.suggestedEnd && !isReallyRunning && (
         <Forgotten
           session={session}

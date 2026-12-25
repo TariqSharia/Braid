@@ -96,7 +96,10 @@ importers:
       '@braid/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@fontsource-variable/readex-pro':
+      '@fontsource-variable/alexandria':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource/ibm-plex-sans-arabic':
         specifier: ^6.0.0
         version: 6.0.0
       next:
@@ -656,8 +659,11 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource-variable/readex-pro@6.0.0':
-    resolution: {integrity: sha512-I5UdnyeQ6+GDs3AU6NIW/OCP0+pOtj2ne7hChysWPSCMchNttOm5aJifpK9gB9Uc9aGp4e4CSq7DWyyJfVVdPw==}
+  '@fontsource-variable/alexandria@6.0.0':
+    resolution: {integrity: sha512-ia9cgHZf8+4ctHEaqLAs3ytu08iLZTXz7isPFKZP2+3cyYKCeaPCDUTSvKSnWA5mtylAdj7ziCNd/WjubPIvdg==}
+
+  '@fontsource/ibm-plex-sans-arabic@6.0.0':
+    resolution: {integrity: sha512-Zo9h8g2axdcdQevHzuIL+cjzl7sZAjUyY/SoYJ/5RhZkvqhA5E1GLGIQyxm+fz3cKG1XizamTOJNUI+rR4GE/w==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2986,7 +2992,9 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fontsource-variable/readex-pro@6.0.0': {}
+  '@fontsource-variable/alexandria@6.0.0': {}
+
+  '@fontsource/ibm-plex-sans-arabic@6.0.0': {}
 
   '@img/colour@1.1.0':
     optional: true
