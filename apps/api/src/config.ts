@@ -13,8 +13,18 @@ export function config() {
     throw new Error(`Wrong environment settings:\n${z.prettifyError(result.error)}`);
   }
   return {
-    databaseUrl: result.data.DATABASE_URL,
+    databaseUrl: withoutChannelBinding(result.data.DATABASE_URL),
     port: result.data.PORT,
     isProduction: result.data.NODE_ENV === 'production',
   };
+}
+
+/**
+ * Neon adds `channel_binding=require` to its addresses. That is an option for other drivers:
+ * ours would pass it on as a server setting, and Postgres would refuse the connection.
+ */
+function withoutChannelBinding(address: string): string {
+  const url = new URL(address);
+  url.searchParams.delete('channel_binding');
+  return url.toString();
 }

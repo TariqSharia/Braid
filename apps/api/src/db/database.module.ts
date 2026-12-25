@@ -15,7 +15,10 @@ export type Db = ReturnType<typeof createDb>;
 @Global()
 @Module({
   providers: [
-    { provide: CLIENT, useFactory: () => postgres(config().databaseUrl, { max: 10 }) },
+    {
+      provide: CLIENT,
+      useFactory: () => postgres(config().databaseUrl, { max: 10, idle_timeout: 60 }),
+    },
     { provide: DB, inject: [CLIENT], useFactory: createDb },
   ],
   exports: [DB],

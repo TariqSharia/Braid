@@ -1,0 +1,12 @@
+# Render reads this file to create the service: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: braid
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    envVars:
+      # Asked for once on Render's page, never stored in this repository.
+      - key: DATABASE_URL
+        sync: false
