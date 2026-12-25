@@ -170,6 +170,12 @@ input {
   text-align: center;
   color: var(--muted);
 }
+.waking {
+  display: block;
+  margin-block-start: 1.5rem;
+  color: var(--muted);
+  text-wrap: pretty;
+}
 .banner {
   display: flex;
   flex-wrap: wrap;

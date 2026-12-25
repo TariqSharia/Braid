@@ -64,6 +64,10 @@ Some choices and their reasons:
   [`apps/web/lib/weave.ts`](apps/web/lib/weave.ts), and a test checks that the thread on top is always
   the session that gets the minute.
 - **One container serves the pages and the API:** one address, one thing to deploy.
+- **A sleeping server doesn't mean an empty page.** Free hosting stops the server when nobody uses it.
+  The page shows a sample day at once and keeps asking until the server is back.
+  [`functions/api`](functions/api) lets Cloudflare Pages serve the pages while the API stays on its own
+  host, still under one address.
 
 ## Run it
 

@@ -7,6 +7,7 @@ import { longDate } from '@/lib/format';
 import { fill, messages, type Locale } from '@/lib/i18n';
 import { saveLocale } from '@/lib/saved-locale';
 import { sampleDay } from '@/lib/sample';
+import { untilAwake } from '@/lib/wake';
 import { Braid } from './Braid';
 import { Composer } from './Composer';
 import { Page, type PageContext } from './context';
@@ -19,6 +20,8 @@ import { Settings } from './Settings';
 import { Split } from './Split';
 
 const REFRESH_MS = 30_000;
+/** A server that is awake answers sooner than this. */
+const SLOW_AFTER_MS = 1_200;
 
 interface Data {
   day: Day;
@@ -34,6 +37,8 @@ export function DayPage({ locale }: { locale: Locale }) {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [highlighted, setHighlighted] = useState<string | null>(null);
+  /** Set when the server is slow to answer: the sample day to show meanwhile. */
+  const [waiting, setWaiting] = useState<{ today: LocalDate; timeZone: string } | null>(null);
 
   const load = useCallback(async (user: Me, pickedDate: LocalDate | null): Promise<Data> => {
     const date = pickedDate ?? localDateOf(Date.now(), user.timezone);
@@ -45,15 +50,28 @@ export function DayPage({ locale }: { locale: Locale }) {
     setError(problem instanceof ApiError ? problem.code : 'unknown');
   }, []);
 
-  const open = useCallback(() => {
-    const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
-    api.openWorkspace(timeZone).then(setMe, showError);
-  }, [showError]);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    let isGone = false;
+    const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
     saveLocale(locale);
-    open();
-  }, [locale, open]);
+    const timer = setTimeout(
+      () => setWaiting({ today: localDateOf(Date.now(), timeZone), timeZone }),
+      attempt === 0 ? SLOW_AFTER_MS : 0,
+    );
+    untilAwake(
+      () => api.openWorkspace(timeZone),
+      () => isGone,
+    ).then(
+      (user) => !isGone && setMe(user),
+      (problem: unknown) => !isGone && showError(problem),
+    );
+    return () => {
+      isGone = true;
+      clearTimeout(timer);
+    };
+  }, [locale, attempt, showError]);
 
   useEffect(() => {
     if (!me) return;
@@ -106,7 +124,7 @@ export function DayPage({ locale }: { locale: Locale }) {
           className="button"
           onClick={() => {
             setError(null);
-            open();
+            setAttempt((n) => n + 1);
           }}
         >
           {t.error.retry}
@@ -128,7 +146,13 @@ export function DayPage({ locale }: { locale: Locale }) {
     return (
       <div className="page">
         {header}
-        {banner ?? <output className="loading">{t.loading}</output>}
+        {banner}
+        {!banner && !waiting && <output className="loading">{t.loading}</output>}
+        {!banner && waiting && (
+          <main>
+            <Intro {...waiting} locale={locale} />
+          </main>
+        )}
       </div>
     );
   }
@@ -161,7 +185,7 @@ export function DayPage({ locale }: { locale: Locale }) {
 
         <main>
           {isNew ? (
-            <Intro today={today} onExplore={addSample} />
+            <Intro today={today} timeZone={me.timezone} locale={locale} onExplore={addSample} />
           ) : (
             <>
               <nav className="day-nav" aria-label={longDate(day.date, locale)}>

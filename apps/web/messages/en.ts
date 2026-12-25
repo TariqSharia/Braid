@@ -110,6 +110,8 @@ export const en = {
     unknown: 'That did not work. Check the fields and try again.',
   },
   loading: 'Loading your day',
+  waking:
+    'The server is waking up, which can take a minute. You can move through this sample day while you wait.',
 };
 
 /** The shape of `en`, with every text as a plain string. */

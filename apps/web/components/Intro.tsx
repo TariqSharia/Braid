@@ -2,25 +2,28 @@
 
 import { dayWindow, shiftDate, type LocalDate } from '@braid/shared';
 import { useMemo, useState } from 'react';
+import { messages, type Locale } from '@/lib/i18n';
 import { sampleDay } from '@/lib/sample';
 import { Braid } from './Braid';
-import { usePage } from './context';
 
 interface Props {
   today: LocalDate;
-  onExplore: () => Promise<void>;
+  timeZone: string;
+  locale: Locale;
+  /** Missing while the server is still waking up: the sample can be looked at, not opened. */
+  onExplore?: () => Promise<void>;
 }
 
 /** What a new visitor sees: the idea in one sentence, and a sample day to move through. */
-export function Intro({ today, onExplore }: Props) {
-  const { locale, t, me } = usePage();
+export function Intro({ today, timeZone, locale, onExplore }: Props) {
+  const t = messages[locale];
   const [isBusy, setIsBusy] = useState(false);
 
   const { sessions, window } = useMemo(() => {
     const date = shiftDate(today, -1);
     return {
-      window: dayWindow(date, me.timezone),
-      sessions: sampleDay(date, me.timezone, locale).map((session, index) => ({
+      window: dayWindow(date, timeZone),
+      sessions: sampleDay(date, timeZone, locale).map((session, index) => ({
         id: String(index),
         kind: session.kind,
         project: session.project ?? null,
@@ -30,11 +33,11 @@ export function Intro({ today, onExplore }: Props) {
         endedAt: session.endedAt!,
       })),
     };
-  }, [today, me.timezone, locale]);
+  }, [today, timeZone, locale]);
 
-  const explore = async () => {
+  const explore = async (open: () => Promise<void>) => {
     setIsBusy(true);
-    await onExplore();
+    await open();
     setIsBusy(false);
   };
 
@@ -46,16 +49,25 @@ export function Intro({ today, onExplore }: Props) {
         sessions={sessions}
         day={window}
         now={window.to}
-        timeZone={me.timezone}
+        timeZone={timeZone}
         locale={locale}
         t={t}
       />
-      <div className="intro-action">
-        <button type="button" className="button" disabled={isBusy} onClick={() => void explore()}>
-          {t.intro.explore}
-        </button>
-        <p className="hint">{t.intro.note}</p>
-      </div>
+      {onExplore ? (
+        <div className="intro-action">
+          <button
+            type="button"
+            className="button"
+            disabled={isBusy}
+            onClick={() => void explore(onExplore)}
+          >
+            {t.intro.explore}
+          </button>
+          <p className="hint">{t.intro.note}</p>
+        </div>
+      ) : (
+        <output className="waking">{t.waking}</output>
+      )}
     </section>
   );
 }

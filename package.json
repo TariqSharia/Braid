@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "pnpm --filter @braid/shared build && pnpm --parallel --filter @braid/api --filter @braid/web dev",
     "build": "pnpm --filter @braid/shared build && pnpm --filter @braid/api --filter @braid/web build",
+    "build:web": "pnpm --filter @braid/shared build && pnpm --filter @braid/web build",
     "test": "pnpm --filter @braid/shared build && pnpm -r test",
     "lint": "oxlint",
     "format": "prettier --write .",
