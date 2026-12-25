@@ -233,97 +233,103 @@ export function Braid({ sessions, day, now, timeZone, locale, t, highlighted = n
             if (event.pointerType === 'mouse') setTime(null);
           }}
         >
-          {width > 0 && (
-            <svg
-              className="threads"
-              // A new day is woven in from its start. Updates to the same day are not.
-              key={`${day.from}-${isVertical}`}
-              viewBox={`0 0 ${box.w} ${box.h}`}
-              width={box.w}
-              height={box.h}
-              aria-hidden="true"
-            >
-              <defs>
-                <pattern
-                  id={twist}
-                  width="9"
-                  height="9"
-                  patternUnits="userSpaceOnUse"
-                  patternTransform={isVertical ? 'rotate(62)' : 'rotate(28)'}
-                >
-                  <path className="twist" d="M0 0V9" />
-                </pattern>
-              </defs>
-              {ticks.map((tick) => (
-                <path
-                  key={tick}
-                  className="hour-line"
-                  d={line([
-                    { along: toAlong(tick), across: isVertical ? 14 - size.thick : -main },
-                    { along: toAlong(tick), across: depth },
-                  ])}
-                />
-              ))}
-              {idleGaps(strands, range).map((gap) => (
-                <path
-                  key={gap.from}
-                  className="idle-line"
-                  d={line([
-                    { along: toAlong(gap.from) + 8, across: 0 },
-                    { along: toAlong(gap.to) - 8, across: 0 },
-                  ])}
-                />
-              ))}
-              {drawn.map(({ id, whole }) => thread(id, whole, id))}
-              {drawn.flatMap(({ id, returns }) =>
-                returns.map((shape, index) => thread(id, shape, `${id}-${index}`)),
-              )}
-            </svg>
-          )}
+          {/* A new day is woven in from its start. Updates to the same day are not. */}
+          <div key={`${day.from}-${isVertical}`} className="woven">
+            {width > 0 && (
+              <svg
+                className="threads"
+                viewBox={`0 0 ${box.w} ${box.h}`}
+                width={box.w}
+                height={box.h}
+                aria-hidden="true"
+              >
+                <defs>
+                  <pattern
+                    id={twist}
+                    width="9"
+                    height="9"
+                    patternUnits="userSpaceOnUse"
+                    patternTransform={isVertical ? 'rotate(62)' : 'rotate(28)'}
+                  >
+                    <path className="twist" d="M0 0V9" />
+                  </pattern>
+                </defs>
+                {ticks.map((tick) => (
+                  <path
+                    key={tick}
+                    className="hour-line"
+                    d={line([
+                      { along: toAlong(tick), across: isVertical ? 14 - size.thick : -main },
+                      { along: toAlong(tick), across: depth },
+                    ])}
+                  />
+                ))}
+                {idleGaps(strands, range).map((gap) => (
+                  <path
+                    key={gap.from}
+                    className="idle-line"
+                    d={line([
+                      { along: toAlong(gap.from) + 8, across: 0 },
+                      { along: toAlong(gap.to) - 8, across: 0 },
+                    ])}
+                  />
+                ))}
+                {drawn.map(({ id, whole }) => thread(id, whole, id))}
+                {drawn.flatMap(({ id, returns }) =>
+                  returns.map((shape, index) => thread(id, shape, `${id}-${index}`)),
+                )}
+              </svg>
+            )}
 
-          {isVertical &&
-            ticks.map((tick) => (
-              <span key={tick} className="hour" style={position(toAlong(tick))} aria-hidden="true">
-                {clock(tick, locale, timeZone)}
-              </span>
-            ))}
-
-          {isVertical
-            ? spread(labels).map(({ id, session, top, own }) => (
+            {isVertical &&
+              ticks.map((tick) => (
                 <span
-                  key={id}
-                  className={`side-label${isFaded(id) ? ' faded' : ''}`}
-                  style={{
-                    insetBlockStart: top,
-                    insetInlineStart: main + acrossOf(deepest, size) + size.thin + 16,
-                  }}
+                  key={tick}
+                  className="hour"
+                  style={position(toAlong(tick))}
                   aria-hidden="true"
                 >
-                  <strong dir="auto">{shortName(session)}</strong> {duration(own, locale)}
+                  {clock(tick, locale, timeZone)}
                 </span>
-              ))
-            : labels
-                .filter(({ isInside }) => isInside)
-                .map(({ id, session, start, length }) => (
+              ))}
+
+            {isVertical
+              ? spread(labels).map(({ id, session, top, own }) => (
                   <span
                     key={id}
-                    className={`thread-label${isFaded(id) ? ' faded' : ''}`}
-                    style={{ insetInlineStart: start + length / 2, insetBlockStart: main }}
+                    className={`side-label${isFaded(id) ? ' faded' : ''}`}
+                    style={{
+                      insetBlockStart: top,
+                      insetInlineStart: main + acrossOf(deepest, size) + size.thin + 16,
+                    }}
                     aria-hidden="true"
                   >
-                    <bdi>{shortName(session)}</bdi>
+                    <strong dir="auto">{shortName(session)}</strong> {duration(own, locale)}
                   </span>
-                ))}
-          {above.map(({ id, session, start, length }) => (
-            <span
-              key={id}
-              className={`thread-label above${isFaded(id) ? ' faded' : ''}`}
-              style={{ insetInlineStart: start + length / 2, insetBlockStart: 14 }}
-              aria-hidden="true"
-            >
-              <bdi>{shortName(session)}</bdi>
-            </span>
-          ))}
+                ))
+              : labels
+                  .filter(({ isInside }) => isInside)
+                  .map(({ id, session, start, length }) => (
+                    <span
+                      key={id}
+                      className={`thread-label${isFaded(id) ? ' faded' : ''}`}
+                      style={{ insetInlineStart: start + length / 2, insetBlockStart: main }}
+                      aria-hidden="true"
+                    >
+                      <bdi>{shortName(session)}</bdi>
+                    </span>
+                  ))}
+            {above.map(({ id, session, start, length }) => (
+              <span
+                key={id}
+                className={`thread-label above${isFaded(id) ? ' faded' : ''}`}
+                style={{ insetInlineStart: start + length / 2, insetBlockStart: 14 }}
+                aria-hidden="true"
+              >
+                <bdi>{shortName(session)}</bdi>
+              </span>
+            ))}
+          </div>
 
           {isLive && (
             <span className="now" style={position(toAlong(now))} aria-hidden="true">

@@ -280,6 +280,10 @@ input {
 }
 .threads {
   display: block;
+}
+.woven {
+  position: absolute;
+  inset: 0;
   animation: weave-in 900ms var(--ease-out);
 }
 @keyframes weave-in {
@@ -290,7 +294,7 @@ input {
     clip-path: inset(0);
   }
 }
-[dir='rtl'] .threads {
+[dir='rtl'] .woven {
   animation-name: weave-in-rtl;
 }
 @keyframes weave-in-rtl {
@@ -301,7 +305,7 @@ input {
     clip-path: inset(0);
   }
 }
-.loom-vertical .threads {
+.loom-vertical .woven {
   animation-name: weave-down;
 }
 @keyframes weave-down {
