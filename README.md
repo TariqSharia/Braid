@@ -66,8 +66,8 @@ Some choices and their reasons:
 - **One container serves the pages and the API:** one address, one thing to deploy.
 - **A sleeping server doesn't mean an empty page.** Free hosting stops the server when nobody uses it.
   The page shows a sample day at once and keeps asking until the server is back.
-  [`functions/api`](functions/api) lets Cloudflare Pages serve the pages while the API stays on its own
-  host, still under one address.
+  On Cloudflare the pages are always awake: [`wrangler.jsonc`](wrangler.jsonc) serves them and
+  [`worker`](worker/index.ts) passes `/api` to the server, still under one address.
 
 ## Run it
 

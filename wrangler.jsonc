@@ -1,0 +1,12 @@
+// Cloudflare: the web pages, always awake. The API runs on Render (render.yaml).
+{
+  "name": "braid",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "build": { "command": "pnpm build:web" },
+  "assets": {
+    "directory": "apps/web/out",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"],
+  },
+}
