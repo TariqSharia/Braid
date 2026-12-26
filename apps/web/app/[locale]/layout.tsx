@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 import { directionOf, isLocale, LOCALES, messages } from '@/lib/i18n';
 
 /** Only used to build full addresses for link previews. */
-const SITE = 'https://braid-fw7b.onrender.com';
+const SITE = 'https://braid.t-sharia2000.workers.dev';
 
 interface Props {
   params: Promise<{ locale: string }>;

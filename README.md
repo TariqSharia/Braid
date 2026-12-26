@@ -2,8 +2,8 @@
 
 A workday log for people whose day overlaps.
 
-**Live: [braid-fw7b.onrender.com](https://braid-fw7b.onrender.com)** (free hosting: the first visit after a quiet
-time takes about a minute to wake up)
+**Live: [braid.t-sharia2000.workers.dev](https://braid.t-sharia2000.workers.dev)** (the page opens at once; after a quiet time the free
+server behind it needs about a minute to wake up)
 
 ![One day in Braid: threads for work, meetings and help cross over each other](docs/day.png)
 
